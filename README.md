@@ -1,40 +1,101 @@
-# 📚 Xen Library Management System
+# 📚 XenLibrary - Kütüphane Yönetim Sistemi
 
-**Xen Library Management System**, Python (Streamlit) ve Microsoft SQL Server (MSSQL) kullanılarak geliştirilmiş, gelişmiş bir kütüphane yönetim otomasyonudur. Proje; kütüphane görevlileri ve üyeler için rol tabanlı yetkilendirme, akıllı arama/filtreleme, dinamik stok yönetimi ve veritabanı seviyesinde kontrol edilen ceza/ödünç takip mekanizmaları sunar.
-
----
-
-## ✨ Öne Çıkan Özellikler
-
-### 👤 Kütüphaneci (Yönetici) Modülü
-* **Kitap & Stok Yönetimi:** Sisteme yeni kitaplar, yazarlar, kategoriler ekleme ve kitap bazlı barkodlu fiziksel kopya yönetimi.
-* **Ödünç Verme İşlemleri:** Üyelerin mevcut ödünç limitlerini ve gecikmiş cezalarını otomatik kontrol ederek kitap teslim etme (`sp_OduncVer`).
-* **İade Alma & Otomatik Ceza Hesaplama:** Teslim tarihi geçen kitaplar için gün başına otomatik ceza tutarı hesaplama ve iade alma (`sp_IadeAl`).
-* **Sistem Analitiği & İstatistikler:** Toplam kitap sayısı, aktif üyeler, dışarıdaki kitaplar ve toplam gecikme cezalarını gösteren dinamik özet paneli.
-
-### 👥 Üye (Kullanıcı) Modülü
-* **Gelişmiş Katalog Arama:** Kitap adı, yazar veya kategoriye göre anlık filtreleme ve stok/kopya durum kontrolü.
-* **Kişisel Profil & Geçmiş:** Üyenin elindeki mevcut kitaplar, teslim tarihleri, geçmiş ödünç hareketleri ve varsa birikmiş ceza puanı/tutarı takibi.
+Bu proje; **Python (Streamlit)** ve **Docker üzerinde çalışan Microsoft SQL Server 2022** kullanılarak geliştirilmiş kapsamlı bir Kütüphane Yönetim Sistemidir.
 
 ---
 
-## 🛠️ Teknolojiler ve Mimari
+## 🐳 Docker ile Tek Komutta Kurulum (Önerilen)
 
-* **Arayüz (Frontend):** Python 3.x, Streamlit
-* **Veritabanı (Backend):** Microsoft SQL Server (MSSQL)
-* **Veri Bağlantısı:** `pyodbc`, `pandas`
-* **İş Mantığı (Business Logic):** SQL Stored Procedures (`dbo.sp_OduncVer`, `dbo.sp_IadeAl`), Foreign Key ilişkileri ve View yapıları.
+Bilgisayarınızda yalnızca **Docker** (Windows/macOS için Docker Desktop, Linux için Docker Engine + Compose) kurulu olması yeterlidir. Python veya SQL Server kurmanız gerekmez; veritabanı, tablolar ve 65 başlangıç kitabı ilk açılışta otomatik olarak oluşturulur.
+
+```bash
+git clone https://github.com/DolphinBlacksmith/XenLibrary_Management_System.git
+cd XenLibrary_Management_System
+docker compose up -d --build
+```
+
+Kurulum tamamlandıktan sonra (ilk açılışta MSSQL'in hazır olması 20-30 saniye sürebilir) tarayıcınızdan şu adresi açın:
+
+- **Uygulama:** http://localhost:8501
+
+Durdurmak için:
+```bash
+docker compose down
+```
+
+*(Port çakışması yaşarsanız `APP_HOST_PORT=8502 MSSQL_HOST_PORT=11433 docker compose up -d --build` şeklinde farklı portlarla başlatabilirsiniz.)*
 
 ---
 
-## 📁 Proje Dosya Yapısı
+## 💻 Yerel (Docker Olmadan Uygulama Çalıştırma)
 
-```text
-Xen_Library/
-├── Database/
-│   └── XenLibraryDB.sql     # Veritabanı şema, saklı yordam ve örnek veri betiği
-├── Xen_Interface/
-│   └── Xen_Interface.py     # Streamlit ana uygulama arayüzü
-├── agatha_ekle.py           # Otomatik toplu veri ekleme betikleri
-├── kitap_ekle.py
-└── README.md                # Proje dokümantasyonu
+MSSQL sunucusu `127.0.0.1:1433` adresinde zaten çalışıyorsa:
+
+```bash
+pip install -r requirements.txt
+python3 init_db.py
+streamlit run app.py
+```
+
+---
+
+## 🔑 Giriş Bilgileri
+
+* **Kütüphane Yöneticisi (Admin):**
+  * **Kullanıcı Adı / E-posta:** `admin`
+  * **Şifre:** `123`
+* **Örnek Okur Hesabı:**
+  * **E-posta:** `ogrenci@xenlibrary.com`
+  * **Şifre:** `123456`
+* **Yeni Kullanıcılar:**
+  * Giriş ekranındaki **"📜 Yeni Okur Kaydı"** sekmesinden ad, soyad, e-posta ve şifre ile anında üye olabilirler.
+
+---
+
+## 🛠️ Veritabanı ve Ortam Değişkenleri
+
+Varsayılan değerler (gerekirse ortam değişkeni ile değiştirilebilir):
+
+| Değişken | Varsayılan (Yerel) | Docker Compose |
+| --- | --- | --- |
+| `DB_SERVER` | `127.0.0.1` | `mssql` |
+| `DB_PORT` | `1433` | `1433` |
+| `DB_NAME` | `XenLibrary` | `XenLibrary` |
+| `DB_USER` | `sa` | `sa` |
+| `DB_PASSWORD` | `YunusMssql123!` | `YunusMssql123!` |
+
+* **SQL Şema Dosyası:** `schema.sql`
+* **Otomatik Kurulum Betiği:** `init_db.py`
+* **Birim Testleri:** `python3 tests.py` (Docker içinde: `docker compose exec app python tests.py`)
+
+---
+
+## ✨ Fonksiyonel Özellikler
+
+### 👤 Kullanıcı (Üye) Paneli:
+1. **Kitap Kataloğu ve Arama:**
+   * Tüm kitapları listeleme, arama çubuğuyla Kitap Adı, Yazar veya Kategoriye göre anlık filtreleme.
+   * Toplam kopya sayısı ve rafta kalan (mevcut) kopya sayısını görüntüleme.
+2. **Esnek Süreli Ödünç Alma:**
+   * Sadece rafta kopyası olan kitapları seçebilme.
+   * Menüden süre seçimi: **7 Gün**, **15 Gün**, **30 Gün (1 Ay)** ve **90 Gün (3 Ay)**.
+   * Ödünç alındığında stok otomatik olarak 1 düşer.
+3. **Ödünç Takibi & İade (Verify Butonu):**
+   * Üzerindeki aktif kitapları ve son teslim tarihini görme.
+   * **`✅ Teslim Ettim (Verify)`** butonuyla iade doğrulama.
+   * İade edildiğinde kitap otomatik olarak kütüphane stoğuna geri eklenir.
+4. **Cezai Ücret Sayfası:**
+   * Son teslim tarihi geçmiş kitaplar için günlük 15.00 TL gecikme bedeli tahakkuk eder.
+   * Anlık ceza hesaplaması, toplam borç ve gecikme detayları dökümü.
+
+### 🛡️ Admin (Yönetici) Paneli:
+1. **Ödünç & İade Takip Defteri:**
+   * Kimin hangi kitabı, ne zaman, kaç günlük aldığını ve teslim durumunu listeleme.
+2. **Ceza Alan Okurlar:**
+   * Gecikmesi olan ve ceza borcu bulunan tüm kullanıcılar ile ceza tutarlarını görüntüleme.
+3. **Stok Takip & Artırma:**
+   * Mevcut kitapların raftaki ve ödünçteki stok sayılarını izleme ve tek tıkla kopya ekleme.
+4. **Yeni Eser Tanımla:**
+   * Kütüphaneye yeni kitap adı, yazar, kategori ve başlangıç stok adediyle eser ekleme.
+5. **Kayıtlı Okurlar & Üyeler:**
+   * Tüm kütüphane üyelerini, rollerini ve kayıt tarihlerini inceleme.

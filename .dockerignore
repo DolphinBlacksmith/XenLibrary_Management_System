@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.git/
+.vscode/
+.env
+XenLibrary/
+dbsm.sql
+README.md
