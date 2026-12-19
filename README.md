@@ -1,6 +1,26 @@
 # 📚 XenLibrary - Kütüphane Yönetim Sistemi
 
-Bu proje; **Python (Streamlit)** ve **Docker üzerinde çalışan Microsoft SQL Server 2022** kullanılarak geliştirilmiş kapsamlı bir Kütüphane Yönetim Sistemidir.
+Bu proje; **Python (Streamlit)** ve **Docker üzerinde çalışan Microsoft SQL Server 2022** kullanılarak geliştirilmiş, hem web hem de **yerel Linux Masaüstü Uygulaması (Desktop App)** olarak çalışabilen kapsamlı bir Sahaf & Kütüphane Yönetim Sistemidir.
+
+---
+
+## 🖥️ Linux Masaüstü Uygulaması (Tek Tıkla Kurulum)
+
+Uygulamayı masaüstüne ve uygulama menüsüne **çerçevesiz vintage açılış ekranı (GTK3 + WebKit2 splash)**, **otomatik MSSQL Docker konteyneri başlatma**, **adres çubuksuz Chrome App penceresi** ve **kapanışta otomatik Streamlit temizliği** ile yerel bir masaüstü uygulaması olarak kurabilirsiniz:
+
+```bash
+chmod +x desktop/install_desktop_app.sh desktop/launch_xenlibrary.sh
+./desktop/install_desktop_app.sh
+```
+
+Doğrudan terminalden başlatıcı seçenekleriyle çalıştırmak için:
+```bash
+./desktop/launch_xenlibrary.sh --app       # Çerçevesiz splash + Chrome App penceresi (Port 8502)
+./desktop/launch_xenlibrary.sh --browser   # Sunucuyu başlatıp varsayılan tarayıcıda açar
+./desktop/launch_xenlibrary.sh --stop      # Arka plandaki Streamlit sunucusunu durdurur
+```
+
+> Masaüstü uygulaması varsayılan olarak **8502** portunda çalışır (8501 portundaki diğer uygulamalarla çakışmaz) ve MSSQL konteyneri (`mssql-server` veya `xenlibrary-mssql`) kapalıysa otomatik başlatıp şemayı doğrular.
 
 ---
 
@@ -66,6 +86,7 @@ Varsayılan değerler (gerekirse ortam değişkeni ile değiştirilebilir):
 
 * **SQL Şema Dosyası:** `schema.sql`
 * **Otomatik Kurulum Betiği:** `init_db.py`
+* **Masaüstü Uygulaması Paketi:** `desktop/` (`icon.png`, `splash.html`, `splash_window.py`, `launch_xenlibrary.sh`, `install_desktop_app.sh`)
 * **Birim Testleri:** `python3 tests.py` (Docker içinde: `docker compose exec app python tests.py`)
 
 ---

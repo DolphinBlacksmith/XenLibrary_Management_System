@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XenLibrary — Kütüphane Hazırlanıyor...</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <style>
+    :root {
+      --parchment: #faf6f0;
+      --parchment-warm: #f2e8da;
+      --espresso: #2d1a10;
+      --leather: #5c3a28;
+      --leather-dark: #3b2216;
+      --brass: #d4a359;
+      --brass-light: #f0cc86;
+      --muted: #7a5f4e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(212, 163, 89, 0.24), transparent 62%),
+        linear-gradient(160deg, #3a2317 0%, #24140c 55%, #1a0e08 100%);
+      color: var(--parchment);
+      font-family: Georgia, "Times New Roman", serif;
+      overflow: hidden;
+    }
+
+    .library-card {
+      width: min(540px, 92vw);
+      background: linear-gradient(180deg, #faf6f0 0%, #f1e6d6 100%);
+      color: var(--espresso);
+      border: 4px solid var(--leather-dark);
+      border-radius: 20px;
+      box-shadow:
+        0 0 0 3px var(--brass),
+        0 0 0 7px var(--leather-dark),
+        0 24px 60px rgba(0, 0, 0, 0.68);
+      padding: 32px 32px 28px;
+      text-align: center;
+      position: relative;
+    }
+
+    .ornament-top {
+      font-size: 0.9rem;
+      letter-spacing: 6px;
+      color: var(--brass);
+      margin-bottom: 14px;
+    }
+
+    .icon-frame {
+      width: 118px;
+      height: 118px;
+      margin: 0 auto 18px;
+      border-radius: 24px;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--brass-light), #9f6f2c);
+      box-shadow: 0 10px 24px rgba(45, 26, 16, 0.28);
+      animation: gentleFloat 2.4s ease-in-out infinite;
+    }
+
+    .icon-frame img {
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      display: block;
+      object-fit: cover;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-6px); }
+    }
+
+    .title {
+      font-size: 1.95rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--espresso);
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.92rem;
+      font-style: italic;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2d3bf;
+      border: 2px solid #b5946d;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar {
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--leather) 0%, var(--brass) 55%, var(--leather) 100%);
+      border-radius: 999px;
+      animation: glide 1.35s ease-in-out infinite;
+    }
+
+    @keyframes glide {
+      0%   { transform: translateX(-115%); }
+      100% { transform: translateX(265%); }
+    }
+
+    .status-line {
+      font-size: 0.94rem;
+      color: var(--leather-dark);
+      font-style: italic;
+      min-height: 1.4em;
+    }
+  </style>
+</head>
+<body>
+  <main class="library-card">
+    <div class="ornament-top">✦ ─── ❖ ─── ✦</div>
+
+    <div class="icon-frame">
+      <img src="icon.png" alt="XenLibrary">
+    </div>
+
+    <h1 class="title">XenLibrary</h1>
+    <p class="subtitle">Sahaf &amp; Kütüphane Yönetim Sistemi</p>
+
+    <div class="progress-track">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <p class="status-line" id="status-text">Kütüphane kapıları açılıyor...</p>
+  </main>
+
+  <script>
+    const HEALTH_URL = "http://127.0.0.1:8502/_stcore/health";
+    const MESSAGES = [
+      "Kütüphane kapıları açılıyor...",
+      "SQL Server arşivi kontrol ediliyor...",
+      "Kitap rafları hazırlanıyor...",
+      "Okuma salonu açılmak üzere..."
+    ];
+
+    const statusEl = document.getElementById("status-text");
+    const progressBar = document.getElementById("progress-bar");
+    let msgIdx = 0;
+    let ready = false;
+
+    const msgTimer = setInterval(() => {
+      if (ready) return;
+      msgIdx = (msgIdx + 1) % MESSAGES.length;
+      statusEl.textContent = MESSAGES[msgIdx];
+    }, 1500);
+
+    async function checkHealth() {
+      if (ready) return;
+      try {
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 900);
+        const res = await fetch(HEALTH_URL, {
+          mode: "no-cors",
+          cache: "no-store",
+          signal: controller.signal
+        });
+        clearTimeout(tid);
+        if (res) {
+          ready = true;
+          clearInterval(msgTimer);
+          statusEl.textContent = "Hoş geldiniz!";
+          progressBar.style.animation = "none";
+          progressBar.style.width = "100%";
+          return;
+        }
+      } catch (_) {
+        // Still booting
+      }
+      setTimeout(checkHealth, 250);
+    }
+
+    checkHealth();
+  </script>
+</body>
+</html>
